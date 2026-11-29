@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-29",
+  "testTarget": {
+    "type": "component",
+    "sourceFile": "frontend/src/components/GrammarMode/PatternSelection.tsx",
+    "testFile": "frontend/src/test/components/GrammarMode/PatternSelection.test.tsx",
+    "priority": "secondary-coverage",
+    "reason": "All 7 priority targets (hooks + core components) already have tests. PatternSelection.tsx is the largest untested component (292 lines) and is the entry point of GrammarMode practice — pattern selection logic drives the whole exercise flow."
+  },
+  "refactorCandidate": null,
+  "notes": "All critical paths covered — expanding coverage to secondary components. Former refactor candidates (GrammarMode 1420→177, LessonMode 736→171, ReadingMode 555→90, VerbMode 805→85, SpeakingMode 544→45, KanjiPracticeMode 473→127, VoiceRecorder 528→11) have all been refactored below the 300-line threshold. No component exceeds 300 lines. Other untested secondary components for future runs: ListeningMode/ListeningMode.tsx (244), GrammarMode/ExerciseContainer.tsx (244), LessonMode/LessonDetail.tsx (230), VerbMode/ExerciseScreen.tsx (211). Frontend: 151 test files, Backend: 36 test files.",
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/GrammarMode/PatternSelection.test.tsx",
+  "testCount": 35,
+  "testPassed": true,
+  "refactorSkipped": true
+}
