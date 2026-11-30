@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-30",
+  "testTarget": {
+    "type": "component",
+    "sourceFile": "frontend/src/components/ProgressDashboard/JLPTProgress.tsx",
+    "testFile": "frontend/src/test/components/ProgressDashboard/JLPTProgress.test.tsx",
+    "priority": "secondary-components",
+    "reason": "Only untested component in the user-facing ProgressDashboard — renders per-level JLPT progress (percentage, grammar/kanji mastered-total stats, progress-bar width) and maps over a levels array. All critical paths (hooks, modes, pages, lib, backend services) already have tests.",
+    "details": {
+      "lineCount": 40,
+      "props": "{ levels: JLPTLevel[] } from useProgressData (level, grammar{total,mastered,percentage}, kanji{...}, overall{...})",
+      "suggestedCases": [
+        "renders one card per level with badge, percentage, and grammar/kanji mastered/total stats",
+        "progress-bar fill width matches overall.percentage style",
+        "renders empty state (no cards) when levels is empty",
+        "handles multiple levels in order"
+      ],
+      "convention": "Sibling tests live in frontend/src/test/components/ProgressDashboard/ (ActivityChartSection, OverviewCards, ProgressDashboard)"
+    }
+  },
+  "refactorCandidate": {
+    "sourceFile": null,
+    "lineCount": 0,
+    "reason": "No component exceeds 300 lines — largest is GrammarMode/PatternSelection.tsx at 292 (tested 2026-11-29). All previously flagged large components were refactored (VoiceRecorder 528→11, GrammarMode 1420→177, LessonMode 736→171).",
+    "shouldRefactor": false
+  },
+  "notes": "Coverage is near-complete (152 frontend + 36 backend test files). Remaining untested files are trivial or non-testable: GraphDefs.tsx (static SVG), MemoryModeComplete.tsx (18-line presentational), main.tsx (bootstrap), backend db/init.ts + server.ts (side-effectful bootstrap), elevenlabs/types.ts (types only). After JLPTProgress, consider MemoryModeComplete as the next micro-target, then declare coverage complete.",
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/ProgressDashboard/JLPTProgress.test.tsx",
+  "testCount": 5,
+  "testPassed": true,
+  "refactorSkipped": true,
+  "refactorSkipReason": "refactorCandidate.shouldRefactor is false — no component exceeds 300 lines (largest: GrammarMode/PatternSelection.tsx at 292)"
+}
