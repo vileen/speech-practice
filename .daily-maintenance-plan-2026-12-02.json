@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-02",
+  "testTarget": {
+    "type": "component",
+    "sourceFile": "frontend/src/components/GrammarMode/GraphDefs.tsx",
+    "testFile": "frontend/src/test/components/GrammarMode/GraphDefs.test.tsx",
+    "priority": "complete-coverage-final-frontend-component",
+    "reason": "Last untested frontend component — with it, frontend component coverage is 100%. All 7 priority targets, all 27 hooks, all pages, all lib/utils, and all backend routes/services are already covered. GraphDefs is not dead code: it defines SVG ids consumed via url(#...) across three sibling files, so a rename/deletion would silently break the pattern-graph visuals with no compile error. An ID-guard test locks that contract.",
+    "lineCount": 42,
+    "consumers": {
+      "frontend/src/components/GrammarMode/PatternGraphSVG.tsx": [
+        "url(#grid)"
+      ],
+      "frontend/src/components/GrammarMode/GraphNodes.tsx": [
+        "url(#glow)",
+        "url(#node-shadow)",
+        "url(#${gradientId}) — dynamic gradient ids gradient-mastered/learning/confused/unknown"
+      ],
+      "frontend/src/components/GrammarMode/NodeTooltips.tsx": [
+        "url(#node-shadow)"
+      ]
+    },
+    "suggestedAssertions": [
+      "renders a <pattern> with id 'grid'",
+      "renders <radialGradient> ids 'gradient-mastered', 'gradient-learning', 'gradient-confused', 'gradient-unknown' (exactly these four — guards the dynamic `gradient-${status}` lookup in GraphNodes)",
+      "renders <filter> ids 'node-shadow' and 'glow'",
+      "each gradient has exactly 2 <stop> children (guards against accidental stop deletion breaking color interpolation)"
+    ],
+    "conventions": "Test lives in the GrammarMode subdirectory: frontend/src/test/components/GrammarMode/ (see sibling PatternSelection.test.tsx). Vitest + @testing-library/react; render(<GraphDefs />) inside a <svg> wrapper is unnecessary — RTL renders SVG elements fine standalone, query by container.querySelector('#grid') etc. since these elements have no roles. ~5-6 assertions total."
+  },
+  "refactorCandidate": null,
+  "refactorSkipped": true,
+  "job3Note": "2026-12-02: Skipped per plan (refactorCandidate null). Discrepancy spotted for next Job 1: frontend/src/pages/LessonPractice.tsx is 560 lines with ~15 useState hooks and inline session/audio logic — contradicts 'no component exceeds 300 lines'. Strong candidate to extract a useLessonPractice hook. Hooks useVoiceRecorder.ts (481) and useGrammarMode.ts (442) also exceed 300 if hooks are in refactor scope.",
+  "refactorSkipReason": "No component exceeds 300 lines — largest source component is GrammarMode/PatternSelection.tsx at 292 and it has tests (written 2026-11-29). All previously flagged large components were refactored weeks ago (GrammarMode 1420→177, LessonMode 736→171, VoiceRecorder 528→11, ReadingMode 555→90).",
+  "notes": "Coverage is effectively complete: 154 frontend + 36 backend test files. After GraphDefs, remaining untested files are all non-testable or trivial: main.tsx/server.ts (bootstrap), backend db/init.ts (37-line one-shot setup script), elevenlabs/types.ts (types only), elevenlabs/index.ts + furigana/index.ts (5-43 line barrel re-exports). Future Job 1 runs should pivot from breadth to depth: integration/edge-case coverage (e.g. useAudioPlayer error paths, backend route validation failures), or delete the stale backend/src/services/elevenlabs.ts.bak file spotted during analysis.",
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/GrammarMode/GraphDefs.test.tsx",
+  "testCount": 5,
+  "testPassed": true
+}
