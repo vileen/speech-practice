@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-03",
+  "testTarget": {
+    "type": "hook",
+    "sourceFile": "frontend/src/components/ReadingMode/useReadingMode.ts",
+    "testFile": "frontend/src/test/components/ReadingMode/useReadingMode.test.ts",
+    "priority": "reading-comprehension-core",
+    "reason": "All 7 priority targets from the checklist are now covered, and all hooks in frontend/src/hooks/ have tests. The largest remaining untested logic is useReadingMode.ts (177 lines): it owns the entire reading-practice state machine (list → reading → questions → results), passage loading with level filter, answer selection, submission with unanswered-question confirm dialog, next-passage navigation, and furigana preference persistence to localStorage. ReadingMode has view tests (PassageList, ReadingView, QuestionsView, ResultsView) but the central hook driving them is untested — the business logic lives here."
+  },
+  "refactorCandidate": null,
+  "notes": "Codebase was refactored since the checklist was written: GrammarMode.tsx is now 177 lines (was ~1420), VoiceRecorder ~528-line version gone, no component exceeds 300 lines (largest source file: PatternSelection.tsx at 292). No refactor candidate today. Backend well covered (36 tests; only server.ts bootstrap and db/init.ts untested — low value). Test count: 155 frontend, 36 backend. Next-in-line untested logic after this target: useKanjiList.ts (119 lines, KanjiList), useShadowingMode.ts (91 lines, SpeakingMode). Test placement follows the useMemorySession.test.ts convention: hook tests for component-local hooks live in frontend/src/test/components/<Mode>/.",
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/ReadingMode/useReadingMode.test.ts",
+  "testCount": 21,
+  "testPassed": true,
+  "refactorSkipped": true,
+  "refactorSkipReason": "refactorCandidate is null — no component exceeds 300 lines, largest source file is PatternSelection.tsx at 292 lines"
+}
