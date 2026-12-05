@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-05",
+  "testTarget": {
+    "type": "integration",
+    "sourceFile": "frontend/src/pages/LessonPractice.tsx",
+    "testFile": "frontend/src/test/integration/lesson-flow.test.tsx",
+    "priority": "core-learning-loop",
+    "reason": "All 7 priority unit targets are already covered (157 frontend test files; every hook, component, and page has a test). Integration tests exist for listening-flow and speaking-flow but NOT for the lesson flow \u2014 the app's core learning loop. LessonPractice.tsx is the largest remaining source file (560 lines, 23 hook calls) combining chat + furigana + voice recording; its 14 unit tests cover isolated pieces, but the cross-feature flow (load lesson \u2192 chat exchange \u2192 voice recording \u2192 completion) is untested."
+  },
+  "refactorCandidate": {
+    "sourceFile": "frontend/src/pages/LessonPractice.tsx",
+    "lineCount": 560,
+    "reason": "Last remaining monolithic page: 560 lines, single component, 23 useState/useEffect/useCallback/useMemo calls. Every other large component from the original checklist has already been refactored (GrammarMode 1420\u2192177 lines, LessonMode 736\u2192171, VoiceRecorder into tested subcomponents). Extracting a useLessonPracticeSession hook would match the established codebase pattern of thin pages + logic hooks.",
+    "shouldRefactor": true
+  },
+  "notes": "Coverage is excellent across the board: all 26 hooks, all components, and all pages have tests. Backend has only 3 untested files \u2014 server.ts (bootstrap), db/init.ts (37 lines), elevenlabs/types.ts (type-only) \u2014 all low value. Secondary findings for a future cleanup pass: 2 stray test files outside src/test (frontend/src/components/AudioPlayer/AudioPlayer.test.tsx, frontend/src/components/VerbMode/VerbMode.test.tsx) and 19 duplicate test basenames (e.g. JapanesePhrase.test.tsx exists both at src/test/components/ and src/test/components/JapanesePhrase/) \u2014 worth deduplicating. If Job 2 prefers a unit test over integration: backend/src/db/init.ts is the only backend logic file without a test, but value is low.",
+  "testWritten": true,
+  "testFile": "frontend/src/test/integration/lesson-flow.test.tsx",
+  "testCount": 7,
+  "testPassed": true,
+  "refactorDone": true,
+  "refactorFiles": [
+    "frontend/src/hooks/useLessonPracticeSession.ts",
+    "frontend/src/pages/LessonPractice.tsx"
+  ],
+  "testsPassAfterRefactor": true,
+  "refactorNotes": "LessonPractice.tsx 560 -> 223 lines (thin UI container); all state, boot chain, chat/TTS/translate/upload logic extracted to new useLessonPracticeSession hook (419 lines), matching the established thin-page + logic-hook pattern. Behavior preserved exactly (including boot chain order and stale-closure init semantics); tsc clean; full frontend suite 160 files / 2441 tests pass. Follow-up for a future cleanup: src/hooks/useLessonSession.ts is now fully dead code (referenced only by its own test) and could be removed together with src/test/hooks/useLessonSession.test.ts."
+}
