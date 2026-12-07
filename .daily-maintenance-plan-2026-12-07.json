@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-07",
+  "testTarget": {
+    "type": "component",
+    "sourceFile": "frontend/src/components/VerbMode/ExerciseScreen.tsx",
+    "testFile": "frontend/src/test/components/ExerciseScreen.test.tsx",
+    "priority": "secondary-coverage-verb-practice",
+    "reason": "All 7 priority targets and ALL hooks are now covered (yesterday's useLessonPracticeSession test landed). Expanding to secondary components: ExerciseScreen.tsx is the largest untested component (211 lines) and is the core UI of verb conjugation practice — renders streak badge, furigana toggle, exercise display, answer input, feedback states, and next/submit flow. Pure presentational component with 13 props, easy to test with React Testing Library."
+  },
+  "refactorCandidate": null,
+  "refactorSkipped": true,
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/ExerciseScreen.test.tsx",
+  "testCount": 34,
+  "testPassed": true,
+  "notes": "Coverage: 159 frontend test files, 36 backend. Refactor checklist is done — largest component is GrammarMode/PatternSelection.tsx at 292 lines, under the 300-line threshold. For Job 2: ExerciseScreen is fully prop-driven (no hooks/API calls) — pass mock props and assert rendering + callbacks. Suggested cases: (1) renders header with back button navigating to '/', (2) streak badge shown only when streak > 0, (3) furigana toggle calls setShowFurigana with flipped value, (4) renders ExerciseDisplay with currentExercise, (5) submit button calls handleSubmit, (6) feedback state renders correct/incorrect styling, (7) loadNextExercise called on next action. Follow patterns in frontend/src/components/AudioPlayer/AudioPlayer.test.tsx and existing VerbMode tests. Other untested secondary components for future runs: ReadingMode/ResultsView.tsx (145), SpeakingMode/ConversationMode.tsx (147), LessonMode/LessonList.tsx (120), CountersMode/* (5 components)."
+}
