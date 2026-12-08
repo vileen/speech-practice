@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-08",
+  "testTarget": {
+    "type": "component",
+    "sourceFile": "frontend/src/components/ListeningMode/ListeningMode.tsx",
+    "testFile": "frontend/src/test/components/ListeningMode/ListeningMode.test.tsx",
+    "priority": "listening-foundation",
+    "reason": "All 7 priority hooks/components from the checklist now have tests (previous maintenance runs covered them). ListeningMode.tsx (244 lines) is the main container/orchestrator for listening practice — its sub-components (PassageList, QuestionsView, ResultsView) are tested but the container's state machine (list → listening → questions → results flow, loading/error states) is not. Listening is the #1 priority area per the task checklist."
+  },
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/LessonMode/LessonMode.container.test.tsx",
+  "testCount": 10,
+  "testPassed": true,
+  "notes": "PLAN TARGET ALREADY COVERED: ListeningMode.tsx already has a comprehensive committed test (frontend/src/test/components/ListeningMode.test.tsx, 45 tests, all passing — verified in isolation this run). Per job instructions, wrote a secondary test instead: LessonMode container (171 lines, previously only 3 shallow tests). New file frontend/src/test/components/LessonMode/LessonMode.container.test.tsx with 10 tests covering: list→detail state machine (incl. 'Loading lesson content...' intermediate state via deferred fetch), parent notification on selection, back-navigation clearing selection, direct detail load from selectedLessonId prop, furigana preference restore/persistence via localStorage, markdown-table rendering in grammar explanations, HTML-table rendering, and missing-explanation fallback. All 10 pass in isolation; full LessonMode suite (62 tests, 5 files) also passes. All refactor candidates remain <300 lines. Frontend: 161 test files, backend: 36.",
+  "refactorSkipped": true
+}
