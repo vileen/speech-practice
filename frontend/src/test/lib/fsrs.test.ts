@@ -4,6 +4,7 @@ import {
   reviewCard,
   getDueCards,
   getIntervalPreview,
+  Card,
   Rating,
 } from '../../lib/fsrs';
 
@@ -141,7 +142,7 @@ describe('FSRS Algorithm', () => {
       const goodInterval = getIntervalPreview(card, 'good');
       const easyInterval = getIntervalPreview(card, 'easy');
       
-      // Again should be shortest (1 min), Easy should be longest (4 days)
+      // Again should be shortest (1 min), Easy should be longest (30 min)
       expect(againInterval).toBeLessThan(hardInterval);
       expect(hardInterval).toBeLessThan(goodInterval);
       expect(goodInterval).toBeLessThan(easyInterval);
@@ -163,6 +164,142 @@ describe('FSRS Algorithm', () => {
       const interval = getIntervalPreview(reviewedCard, 'good');
       
       expect(interval).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Review-state scheduling (deep coverage)', () => {
+    const NOW = new Date('2026-12-09T12:00:00.000Z');
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    function createReviewCard(overrides: Partial<Card> = {}): Card {
+      return {
+        id: 'review-card',
+        due: NOW,
+        stability: 10,
+        difficulty: 5,
+        elapsedDays: 10,
+        scheduledDays: 10,
+        reps: 5,
+        lapses: 0,
+        state: 'review',
+        lastReview: new Date(NOW.getTime() - 5 * DAY_MS),
+        ...overrides,
+      };
+    }
+
+    it("should increment reps and keep 'review' state when a review card is rated 'good'", () => {
+      const card = createReviewCard();
+      const reviewed = reviewCard(card, 'good', NOW);
+
+      expect(reviewed.reps).toBe(6);
+      expect(reviewed.state).toBe('review');
+      expect(reviewed.scheduledDays).toBeGreaterThanOrEqual(1);
+      expect(reviewed.lastReview).toEqual(NOW);
+    });
+
+    it("should schedule a strictly longer interval for 'easy' than 'good' on an equivalent review card", () => {
+      const card = createReviewCard();
+      const good = reviewCard(card, 'good', NOW);
+      const easy = reviewCard(card, 'easy', NOW);
+
+      expect(easy.scheduledDays).toBeGreaterThan(good.scheduledDays);
+    });
+
+    it("should schedule a shorter interval for 'hard' than 'good' on an equivalent review card", () => {
+      const card = createReviewCard();
+      const good = reviewCard(card, 'good', NOW);
+      const hard = reviewCard(card, 'hard', NOW);
+
+      expect(hard.scheduledDays).toBeLessThan(good.scheduledDays);
+    });
+
+    it("should shrink stability and increment lapses when a review card is rated 'again'", () => {
+      // With stability 20 / difficulty 5, the again-branch of nextStability
+      // yields ~19.6, i.e. below the pre-review stability.
+      const card = createReviewCard({ stability: 20, difficulty: 5 });
+      const reviewed = reviewCard(card, 'again', NOW);
+
+      expect(reviewed.stability).toBeLessThan(card.stability);
+      expect(reviewed.lapses).toBe(card.lapses + 1);
+      expect(reviewed.state).toBe('relearning');
+    });
+
+    it('should compute elapsedDays from lastReview to now', () => {
+      const card = createReviewCard({
+        lastReview: new Date(NOW.getTime() - 5 * DAY_MS),
+      });
+      const reviewed = reviewCard(card, 'good', NOW);
+
+      expect(reviewed.elapsedDays).toBe(5);
+    });
+
+    it('should floor scheduledDays at 1 day when stability rounds below 1', () => {
+      const card = createReviewCard({ stability: 0.1 });
+      const reviewed = reviewCard(card, 'good', NOW);
+
+      expect(reviewed.scheduledDays).toBe(1);
+    });
+  });
+
+  describe('getDueCards ordering and boundary', () => {
+    const NOW = new Date('2026-12-09T12:00:00.000Z');
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    function cardDueAt(id: string, offsetMs: number): Card {
+      return { ...createCard(id), due: new Date(NOW.getTime() + offsetMs) };
+    }
+
+    it('should return exactly the due cards, preserving input order, including a card due exactly now', () => {
+      const cards = [
+        cardDueAt('due-1', -2 * DAY_MS),   // 2 days overdue
+        cardDueAt('future-1', DAY_MS),     // due tomorrow
+        cardDueAt('due-now', 0),           // due exactly now
+        cardDueAt('due-2', -3600000),      // 1 hour overdue
+        cardDueAt('future-2', 3 * DAY_MS), // due in 3 days
+      ];
+
+      const due = getDueCards(cards, NOW);
+
+      expect(due.map(c => c.id)).toEqual(['due-1', 'due-now', 'due-2']);
+    });
+  });
+
+  describe('getIntervalPreview purity', () => {
+    it('should not mutate the input card', () => {
+      const card: Card = {
+        ...createCard('preview'),
+        state: 'review',
+        stability: 10,
+        difficulty: 5,
+        reps: 3,
+        lastReview: new Date('2026-12-01T12:00:00.000Z'),
+      };
+      const snapshot = JSON.parse(JSON.stringify(card));
+
+      getIntervalPreview(card, 'good');
+      getIntervalPreview(card, 'again');
+
+      expect(JSON.parse(JSON.stringify(card))).toEqual(snapshot);
+    });
+  });
+
+  describe('Behavior watch: nextDifficulty has no [1,10] clamp', () => {
+    // SUSPECTED SPEC DEVIATION: real FSRS-4.5 clamps difficulty to [1, 10].
+    // This implementation does not — a difficulty-10 card rated 'good'
+    // drops below 1. This test pins CURRENT behavior; do not "fix" the
+    // assertion without a product decision (flagged by maintenance Job 1).
+    it('currently allows difficulty to fall outside [1, 10]', () => {
+      const card: Card = {
+        ...createCard('clamp-watch'),
+        state: 'review',
+        stability: 10,
+        difficulty: 10,
+        reps: 5,
+        lastReview: new Date('2026-12-04T12:00:00.000Z'),
+      };
+      const reviewed = reviewCard(card, 'good', new Date('2026-12-09T12:00:00.000Z'));
+
+      expect(reviewed.difficulty).toBeLessThan(1);
     });
   });
 });
