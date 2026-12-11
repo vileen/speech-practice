@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-11",
+  "testTarget": {
+    "type": "hook",
+    "sourceFile": "frontend/src/components/SpeakingMode/hooks/useShadowingMode.ts",
+    "testFile": "frontend/src/test/hooks/useShadowingMode.test.ts",
+    "priority": "speaking-practice",
+    "reason": "All 7 checklist priority hooks/components, all 27 hooks in src/hooks/, and all 76 components already have tests. useShadowingMode.ts (91 lines) is the last stateful hook with zero unit tests of its own: ShadowingMode.test.tsx mocks it out via vi.mock, and unlike sibling hooks useConversationMode/useResponseDrills it has no dedicated test in src/test/hooks/. It manages shadowing exercise fetching, recording-to-pronunciation-assessment flow, session resets, and ja-JP native TTS playback."
+  },
+  "refactorCandidate": null,
+  "notes": "All critical paths covered — expanding to the last untested hook in speaking practice. Suggested cases for Job 2: (1) initial state + GET /api/speaking/shadowing success and fetch failure (loading toggles false, console.error on failure); (2) handleRecordingComplete(blob) with selectedExercise stores audioBlob, calls assessPronunciation(blob, selectedExercise.japanese_text), sets showAssessment=true, and without selectedExercise stores blob without assessing; (3) handleRetry resets audioBlob/showAssessment and calls resetAssessment while keeping selectedExercise; (4) handleContinue and goBack clear selectedExercise/audioBlob/showAssessment and call resetAssessment; (5) playNativeAudio calls speechSynthesis.speak with SpeechSynthesisUtterance(japanese_text) and lang='ja-JP' (no-op when selectedExercise is null). Follow the pattern in frontend/src/test/hooks/useConversationMode.test.ts (vi.mock config/api.js, mock fetch, stub global.speechSynthesis and SpeechSynthesisUtterance) and vi.mock('../../../hooks/useSpeechAssessment'). Secondary future candidate: useKanjiList.ts (exercised unmocked via KanjiList.test.tsx but no dedicated hook test). No refactor candidate: largest component is PatternSelection.tsx at 292 lines (<300 threshold; AudioPlayer.test.tsx at 308 lines is a test file). Counts: 161 frontend test files, 36 backend test files.",
+  "testWritten": true,
+  "testFile": "frontend/src/test/hooks/useShadowingMode.test.ts",
+  "testCount": 15,
+  "testPassed": true,
+  "testNote": "Added 15 isolated unit tests for useShadowingMode covering initial state, shadowing exercise fetch success/error/JSON-parse failure, exercise selection, recording-to-assessment flow (with and without selected exercise, null assessment result, re-recording), handleRetry, handleContinue, goBack, and ja-JP native speech synthesis playback (including null-exercise no-op). Verified in isolation: 15/15 passed with no act() warnings.",
+  "refactorSkipped": true
+}
