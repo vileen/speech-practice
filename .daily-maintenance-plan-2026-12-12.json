@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-12",
+  "testTarget": {
+    "type": "hook",
+    "sourceFile": "frontend/src/components/KanjiList/useKanjiList.ts",
+    "testFile": "frontend/src/test/hooks/useKanjiList.test.ts",
+    "priority": "kanji-browsing-foundation",
+    "reason": "All 7 checklist priority hooks/components, all 33 hooks across src/hooks/ and component subdirectories, and all components already have dedicated tests. useKanjiList.ts (119 lines) is the last remaining hook without a dedicated unit test: it is only exercised indirectly through KanjiList.test.tsx (not mocked out, but no isolated hook test). It manages parallel lesson/kanji fetching, lesson date sorting, lesson/sort query params, stale-response cancellation, error handling, and client-side search across character, meanings, and readings."
+  },
+  "refactorCandidate": null,
+  "refactorSkipped": true,
+  "testWritten": true,
+  "testFile": "frontend/src/test/hooks/useKanjiList.test.ts",
+  "testCount": 19,
+  "testPassed": true,
+  "notes": "All critical paths covered — completing hook coverage with useKanjiList. Suggested cases for Job 2: (1) initial state (isLoading=true, lessons=[], error=null, search='', selectedLessonId='', sortOrder='newest') and initial fetch URLs: GET /api/lessons and GET /api/kanji?sort=desc; (2) lessons sorted descending by date regardless of API order, and kanji response stored; (3) lessons fetch failure (non-ok status or network error) logs console.error('Error fetching lessons:', err) and leaves lessons=[] without setting error; (4) kanji fetch failure sets error='Failed to fetch kanji: <status>' (or network error message / fallback 'Failed to fetch kanji'), sets isLoading=false, and clears error on subsequent successful refetch; (5) handleLessonChange({target:{value:'2'}}) refetches /api/kanji?lessonId=2&sort=desc, and ALL_LESSONS_VALUE ('') omits lessonId; (6) handleSortChange({target:{value:'oldest'}}) refetches with sort=asc; (7) stale kanji/lessons responses are ignored after unmount or when selectedLessonId/sortOrder changes before the earlier request resolves; (8) handleSearchChange filters filteredKanji case-insensitively by character, meaning substring, or reading substring, trims whitespace, and returns all kanji for empty/whitespace query. Follow the pattern in frontend/src/test/hooks/useShadowingMode.test.ts (renderHook, act, waitFor from @testing-library/react; vi.mock('../../config/api.js', () => ({ API_URL: 'http://localhost:3001' })); vi.stubGlobal('fetch', ...) distinguishing /api/lessons from /api/kanji; vi.unstubAllGlobals() in afterEach). No refactor candidate: largest component is PatternSelection.tsx at 292 lines (<300 threshold; AudioPlayer.test.tsx at 308 lines is a test file). Counts: 162 frontend test files, 36 backend test files."
+}
