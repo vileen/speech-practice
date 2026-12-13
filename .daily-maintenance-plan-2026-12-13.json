@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-13",
+  "testTarget": null,
+  "refactorCandidate": null,
+  "refactorSkipped": true,
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/VerbMode/ExerciseDisplay.test.tsx",
+  "testCount": 10,
+  "testPassed": true,
+  "notes": "all critical paths covered — testTarget was null, so Job 2 expanded coverage to the last untested UI component: VerbMode/ExerciseDisplay.tsx (10 tests in frontend/src/test/components/VerbMode/ExerciseDisplay.test.tsx, verified in isolation; also type-checked). All 7 priority targets, all hooks (including nested component hooks), lib/utils, and backend routes/services have dedicated tests; frontend suite passes (165 files, 2543 passed, 6 skipped) and backend has 36 test files. No component in frontend/src/components/*/*.tsx exceeds 300 lines (largest: PatternSelection.tsx at 292; AudioPlayer.test.tsx at 308 is a test file). Remaining untested source files are RepeatMode/practicePhrases.ts (static data) and backend server.ts / db/init.ts (top-level side-effect entrypoints). Optional future cleanup (not Job 2/3 scope): 6 legacy it.skip tests in useKanjiProgress.test.ts, colocated duplicate test files src/components/AudioPlayer/AudioPlayer.test.tsx and src/components/VerbMode/VerbMode.test.tsx, and pre-existing CSS minify warning."
+}
