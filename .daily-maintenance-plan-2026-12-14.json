@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-14",
+  "testTarget": null,
+  "refactorCandidate": null,
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/GrammarMode/GrammarMode.container.test.tsx",
+  "testCount": 15,
+  "testPassed": true,
+  "refactorSkipped": true,
+  "notes": "all critical paths covered — testTarget was null, so Job 2 expanded secondary coverage to the GrammarMode.tsx container (previously only category-filter tests existed in GrammarMode.test.tsx). Wrote 15 behavior tests in frontend/src/test/components/GrammarMode/GrammarMode.container.test.tsx covering header pattern/due stats, Back navigation (selection with/without due reviews, active exercise), furigana preference restore/toggle, selection↔exercise switching, Quick Select Groups accordion, ComparisonView open/close/Practice This, and PatternGraph open/close/node-select plus the graph→connection→comparison→close returnToGraph flow (and not reopening the graph after starting a pattern). Verified in isolation: 15/15 passed; npx tsc --noEmit clean. Job 1 analysis: All 7 priority targets, all hooks, and all components have tests (164 frontend test files, 36 backend test files). No component in frontend/src/components/*/*.tsx exceeds 300 lines (largest: GrammarMode/PatternSelection.tsx at 292 lines). Remaining untested frontend files are only barrel index.ts re-exports, pure types.ts definitions, ReadingMode/constants.ts, and RepeatMode/practicePhrases.ts (static data)."
+}
