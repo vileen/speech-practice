@@ -72,9 +72,46 @@ describe('useKanjiProgress', () => {
     strokeCount: 4,
   };
 
+  const buildStoredCard = (overrides: Partial<KanjiCard> = {}): KanjiCard => ({
+    ...mockKanji,
+    kanjiId: mockKanji.id,
+    id: mockKanji.id,
+    due: new Date('2024-01-05T00:00:00.000Z'),
+    stability: 2.5,
+    difficulty: 5,
+    elapsedDays: 1,
+    scheduledDays: 4,
+    reps: 2,
+    lapses: 0,
+    state: 'review',
+    lastReview: new Date('2024-01-01T00:00:00.000Z'),
+    ...overrides,
+  });
+
+  const mockStoredProgress = (cards: KanjiCard[]) => {
+    vi.mocked(localStorage.getItem).mockImplementation((key: string) => {
+      if (key === STORAGE_KEY) {
+        return JSON.stringify({
+          cards,
+          lastSynced: '2024-01-01T00:00:00.000Z',
+        });
+      }
+      return null;
+    });
+  };
+
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.clearAllMocks();
     localStorage.clear();
+    // setup.ts replaces localStorage with plain vi.fn() stubs, so reset
+    // implementations explicitly to prevent leakage between tests.
+    vi.mocked(localStorage.getItem).mockReset();
+    vi.mocked(localStorage.getItem).mockReturnValue(null);
+    vi.mocked(localStorage.setItem).mockReset();
+    vi.mocked(fsrsModule.getDueCards).mockImplementation((cards: KanjiCard[]) =>
+      cards.filter(card => card.due <= new Date('2024-01-01T00:00:00.000Z'))
+    );
     vi.setSystemTime(new Date('2024-01-01T00:00:00.000Z'));
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
   });
@@ -120,19 +157,106 @@ describe('useKanjiProgress', () => {
   });
 
   describe('localStorage Loading', () => {
-    it.skip('should load cards from localStorage on mount', async () => {
-      // Skipped due to localStorage test environment complexity
-      // Functionality verified through integration tests
+    it('should load cards from localStorage on mount', async () => {
+      const storedCard = buildStoredCard();
+      const secondCard = buildStoredCard({
+        ...mockKanji2,
+        kanjiId: mockKanji2.id,
+        id: mockKanji2.id,
+      });
+      mockStoredProgress([storedCard, secondCard]);
+
+      const { result } = renderHook(() => useKanjiProgress());
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      expect(localStorage.getItem).toHaveBeenCalledWith(STORAGE_KEY);
+      expect(result.current.cards).toHaveLength(2);
+      expect(result.current.cards[0]).toMatchObject({
+        kanjiId: 'kanji-1',
+        character: '日',
+        meanings: ['sun', 'day'],
+        reps: 2,
+        state: 'review',
+      });
+      expect(result.current.cards[1].kanjiId).toBe('kanji-2');
+      expect(result.current.stats.total).toBe(2);
     });
 
-    it.skip('should revive Date objects from localStorage', async () => {
-      // Skipped due to localStorage test environment complexity
-      // Functionality verified through integration tests
+    it('should revive Date objects from localStorage', async () => {
+      const reviewedCard = buildStoredCard({
+        due: new Date('2024-01-10T12:30:00.000Z'),
+        lastReview: new Date('2024-01-08T08:15:00.000Z'),
+      });
+      const unreviewedCard = buildStoredCard({
+        ...mockKanji2,
+        kanjiId: mockKanji2.id,
+        id: mockKanji2.id,
+        reps: 0,
+        state: 'new',
+        lastReview: undefined,
+      });
+      mockStoredProgress([reviewedCard, unreviewedCard]);
+
+      const { result } = renderHook(() => useKanjiProgress());
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      const [revivedReviewed, revivedUnreviewed] = result.current.cards;
+      expect(revivedReviewed.due).toBeInstanceOf(Date);
+      expect(revivedReviewed.due.toISOString()).toBe('2024-01-10T12:30:00.000Z');
+      expect(revivedReviewed.lastReview).toBeInstanceOf(Date);
+      expect(revivedReviewed.lastReview?.toISOString()).toBe('2024-01-08T08:15:00.000Z');
+
+      expect(revivedUnreviewed.due).toBeInstanceOf(Date);
+      expect(revivedUnreviewed.lastReview).toBeUndefined();
     });
 
-    it.skip('should handle invalid localStorage data gracefully', async () => {
-      // Skipped due to localStorage test environment complexity
-      // Functionality verified through integration tests
+    it('should handle invalid localStorage data gracefully', async () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(localStorage.getItem).mockImplementation((key: string) =>
+        key === STORAGE_KEY ? 'not valid json{' : null
+      );
+
+      const { result } = renderHook(() => useKanjiProgress());
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Failed to load kanji progress:',
+        expect.any(SyntaxError)
+      );
+      expect(result.current.cards).toEqual([]);
+      expect(result.current.stats.total).toBe(0);
+
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle structurally invalid localStorage data gracefully', async () => {
+      const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.mocked(localStorage.getItem).mockImplementation((key: string) =>
+        key === STORAGE_KEY ? JSON.stringify({ lastSynced: '2024-01-01T00:00:00.000Z' }) : null
+      );
+
+      const { result } = renderHook(() => useKanjiProgress());
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'Failed to load kanji progress:',
+        expect.any(TypeError)
+      );
+      expect(result.current.cards).toEqual([]);
+
+      consoleErrorSpy.mockRestore();
     });
 
     it('should handle missing localStorage data gracefully', async () => {
@@ -458,14 +582,61 @@ describe('useKanjiProgress', () => {
       expect(result.current.stats.new).toBe(0);
     });
 
-    it.skip('should calculate learning cards', async () => {
-      // Skipped due to localStorage test environment complexity
-      // Stats calculation verified through add/review flow tests
+    it('should calculate learning cards', async () => {
+      vi.mocked(fsrsModule.reviewCard).mockImplementationOnce((card, rating) => ({
+        ...card,
+        reps: card.reps + 1,
+        lastReview: new Date('2024-01-01T00:00:00.000Z'),
+        state: 'learning' as const,
+        scheduledDays: rating === 'hard' ? 0.5 : 1,
+        due: new Date('2024-01-01T12:00:00.000Z'),
+      }));
+
+      const { result } = renderHook(() => useKanjiProgress());
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      act(() => {
+        result.current.addCard(mockKanji);
+        result.current.addCard(mockKanji2);
+      });
+
+      expect(result.current.stats.learning).toBe(0);
+
+      act(() => {
+        result.current.review('kanji-1', 'hard');
+      });
+
+      expect(result.current.stats.learning).toBe(1);
+      expect(result.current.stats.new).toBe(1);
+      expect(result.current.stats.review).toBe(0);
     });
 
-    it.skip('should calculate review cards', async () => {
-      // Skipped due to localStorage test environment complexity
-      // Stats calculation verified through add/review flow tests
+    it('should calculate review cards', async () => {
+      const { result } = renderHook(() => useKanjiProgress());
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      act(() => {
+        result.current.addCard(mockKanji);
+        result.current.addCard(mockKanji2);
+        result.current.addCard(mockKanji3);
+      });
+
+      expect(result.current.stats.review).toBe(0);
+
+      act(() => {
+        result.current.review('kanji-1', 'good');
+        result.current.review('kanji-2', 'easy');
+      });
+
+      expect(result.current.stats.review).toBe(2);
+      expect(result.current.stats.new).toBe(1);
+      expect(result.current.stats.learning).toBe(0);
     });
 
     it('should reflect due count from fsrs', async () => {
@@ -692,23 +863,74 @@ describe('useKanjiProgress', () => {
   });
 
   describe('localStorage Persistence', () => {
-    it.skip('should save to localStorage when cards change', async () => {
-      // Skipped due to localStorage test environment complexity
-      // Persistence verified through manual testing
-    });
+    it('should save to localStorage when cards change', async () => {
+      const { result } = renderHook(() => useKanjiProgress());
 
-    it('should not save during initial loading', async () => {
-      const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
-      
-      renderHook(() => useKanjiProgress());
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
 
-      // Should not call setItem during initial load
-      expect(setItemSpy).not.toHaveBeenCalledWith(
+      vi.mocked(localStorage.setItem).mockClear();
+
+      act(() => {
+        result.current.addCard(mockKanji);
+      });
+
+      expect(localStorage.setItem).toHaveBeenCalledWith(
         STORAGE_KEY,
         expect.any(String)
       );
 
-      setItemSpy.mockRestore();
+      let saveCalls = vi.mocked(localStorage.setItem).mock.calls.filter(
+        call => call[0] === STORAGE_KEY
+      );
+      let saved = JSON.parse(saveCalls[saveCalls.length - 1][1]);
+      expect(saved.cards).toHaveLength(1);
+      expect(saved.cards[0]).toMatchObject({
+        kanjiId: 'kanji-1',
+        character: '日',
+        reps: 0,
+        state: 'new',
+      });
+      expect(typeof saved.lastSynced).toBe('string');
+
+      act(() => {
+        result.current.review('kanji-1', 'good');
+      });
+
+      saveCalls = vi.mocked(localStorage.setItem).mock.calls.filter(
+        call => call[0] === STORAGE_KEY
+      );
+      expect(saveCalls.length).toBeGreaterThanOrEqual(2);
+      saved = JSON.parse(saveCalls[saveCalls.length - 1][1]);
+      expect(saved.cards[0]).toMatchObject({
+        kanjiId: 'kanji-1',
+        reps: 1,
+        state: 'review',
+      });
+    });
+
+    it('should not overwrite stored cards while initial loading is in progress', async () => {
+      mockStoredProgress([buildStoredCard()]);
+
+      const { result } = renderHook(() => useKanjiProgress());
+
+      await waitFor(() => {
+        expect(result.current.isLoading).toBe(false);
+      });
+
+      const saveCalls = vi.mocked(localStorage.setItem).mock.calls.filter(
+        call => call[0] === STORAGE_KEY
+      );
+      expect(saveCalls.length).toBeGreaterThanOrEqual(1);
+
+      // Every save (including the first post-load effect) must already contain
+      // the revived cards rather than the initial empty state.
+      for (const [, payload] of saveCalls) {
+        const parsed = JSON.parse(payload);
+        expect(parsed.cards).toHaveLength(1);
+        expect(parsed.cards[0].kanjiId).toBe('kanji-1');
+      }
     });
   });
 
