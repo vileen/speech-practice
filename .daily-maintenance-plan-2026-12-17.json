@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-17",
+  "testTarget": {
+    "type": "hook",
+    "sourceFile": "frontend/src/hooks/useVerbMode.ts",
+    "testFile": "frontend/src/test/hooks/useVerbMode.edgeCases.test.ts",
+    "priority": "core-practice-edge-cases",
+    "reason": "All 7 priority targets and all hooks/components already have base tests (166 frontend, 36 backend). useVerbMode.ts has the lowest branch coverage of any core hook (44.68% branches, 78.02% lines, only 8 tests). Add a separate edge-case suite (do not overwrite useVerbMode.test.ts) covering error recovery, guards, streak/score, and Space keyboard shortcuts."
+  },
+  "testWritten": true,
+  "testFile": "frontend/src/test/hooks/useVerbMode.edgeCases.test.ts",
+  "testCount": 15,
+  "testPassed": true,
+  "testNotes": "15 behavior tests covering corrupt settings JSON fallback, /api/verbs/random !ok/network rejection (asserts current stuck-'loading' behavior; future fix candidate), handleSubmit guards (null exercise, empty/whitespace answer), streak reset + score.total increment on wrong answer, POST /api/verbs/check X-Password header + sourceForm || 'dictionary_form' fallback + transformation sourceForm payload, /api/verbs/check network-error catch path (local score/streak/feedback) vs !ok response (asserts current stuck-'processing' behavior; future fix candidate), and Space shortcuts (non-Space, INPUT/TEXTAREA focus, preventDefault, empty/whitespace guard, submit in 'input', advance in 'feedback', no-op in 'selection'). Verified in isolation: 15/15 passed (0 act warnings), combined with useVerbMode.test.ts 23/23 passed, hook coverage 98.9% lines / 91.48% branches / 100% funcs, npx tsc --noEmit clean.",
+  "refactorCandidate": null,
+  "refactorSkipped": true,
+  "notes": "All 7 priority targets, all hooks, and all components/pages/lib modules have tests (166 frontend test files, 36 backend test files; 0 skipped/todo). No refactor candidate: all components in frontend/src/components/*/*.tsx are <=292 lines (largest: GrammarMode/PatternSelection.tsx at 292 lines, below 300). Suggested Job 2 scenarios for useVerbMode.edgeCases.test.ts: (1) corrupt JSON in localStorage verb_practice_settings logs error and keeps defaults; (2) loadNextExercise when /api/verbs/random returns !ok or throws -> loadRandomVerb returns null and state remains 'loading' (assert current behavior; flag stuck-loading as future fix, do not modify source in Job 2); (3) handleSubmit early-return guards (empty/whitespace userAnswer or null currentExercise -> no fetch, no state change); (4) incorrect answer resets streak to 0 while incrementing score.total; (5) POST /api/verbs/check payload uses sourceForm || 'dictionary_form' and X-Password header; (6) /api/verbs/check network failure or !ok still records local score/streak/feedback via catch path; (7) Space keydown: ignored in INPUT/TEXTAREA and for non-Space keys, calls preventDefault, submits only in 'input' with non-empty userAnswer, advances via loadNextExercise in 'feedback'. Verify with: cd frontend && npx vitest run src/test/hooks/useVerbMode.edgeCases.test.ts && npx tsc --noEmit. Secondary future candidate: extract createApp() from backend/src/server.ts so CORS/SPA/error wiring can be tested without binding port 3001."
+}
