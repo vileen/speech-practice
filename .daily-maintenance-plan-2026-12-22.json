@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-22",
+  "testTarget": {
+    "type": "component",
+    "sourceFile": "frontend/src/components/ListeningMode/ListeningMode.tsx",
+    "testFile": "frontend/src/test/components/ListeningMode.test.tsx",
+    "priority": "listening-mode-coverage",
+    "reason": "All 7 priority hooks/components, all 29 hooks, and all lib/utils files already have tests. ListeningMode.tsx (244 lines) is the largest fully-untested core practice mode — it orchestrates the listening practice flow (passage selection, playback, questions, results) which is central to the app."
+  },
+  "refactorCandidate": null,
+  "notes": "Coverage is strong: 167 frontend + 40 backend tests. Remaining gaps are mode container components: ListeningMode (244), ExerciseContainer (244), GrammarMode (177), LessonMode (171), SpeechFeedback (153), KanjiCardView (148). No component exceeds the 300-line refactor threshold; PatternSelection.tsx at 292 lines is a watch item. Runner-up target for future runs: SpeechFeedback.tsx.",
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/ListeningMode.test.tsx",
+  "testCount": 45,
+  "testPassed": true,
+  "job2Report": {
+    "completedAt": "2026-12-22T05:31:00+01:00",
+    "summary": "Target was already covered: src/test/components/ListeningMode.test.tsx exists with 45 tests covering list/listening/questions/results views, header nav, furigana toggle, error handling, and hook integration. All 45 pass in isolation (954ms). Verified every component, hook, and lib/utils file in frontend/src has a matching test file — no gaps remain at file level.",
+    "planCorrection": "Job 1's detection heuristic missed flat test files (src/test/components/<Name>.test.tsx) and only looked in per-component subdirectories, so it wrongly reported ListeningMode/ExerciseContainer/GrammarMode/LessonMode/SpeechFeedback/KanjiCardView as untested. Future runs should search both flat and subdirectory test paths before picking a target."
+  },
+  "refactorSkipped": true,
+  "refactorSkipReason": "No refactor candidate: refactorCandidate is null; no component exceeds the 300-line threshold."
+}
