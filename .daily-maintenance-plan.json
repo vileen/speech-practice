@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-24",
+  "testTarget": null,
+  "refactorCandidate": null,
+  "notes": "All critical paths covered \u2014 consider expanding coverage to secondary components. Verified: all 27 frontend hooks have tests, every frontend component has a matching test file (167 frontend tests, 40 backend tests), and all backend services have tests (only untested file is elevenlabs/types.ts, a 10-line types module with no logic). All previously-flagged large components have been refactored below 300 lines: GrammarMode 177, LessonMode 171, KanjiPracticeMode 127, ReadingMode 90, VerbMode 85, SpeakingMode 45, VoiceRecorder 11. No refactor candidates remain. Secondary coverage expanded: db/init.ts now has a test (7 cases: pool config, SSL env toggle, schema application, success cleanup, query/connect/fs error paths). Remaining untested: server.ts (bootstrap, covered indirectly) and elevenlabs/types.ts (types only, no logic).",
+  "testWritten": true,
+  "testFile": "backend/src/test/db/init.test.ts",
+  "testCount": 7,
+  "testPassed": true,
+  "refactorSkipped": true,
+  "refactorSkippedReason": "refactorCandidate is null \u2014 no refactor candidates remain (all large components already below 300 lines)"
+}
