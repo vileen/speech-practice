@@ -1370,6 +1370,131 @@ describe('ListeningMode', () => {
     });
   });
 
+  describe('Audio Element Events', () => {
+    const renderInListeningView = async () => {
+      vi.mocked(useListeningModeModule.useListeningMode).mockReturnValue({
+        passages: mockPassages,
+        currentPassage: mockPassages[0],
+        questions: mockQuestions,
+        answers: {},
+        result: null,
+        transcript: null,
+        loading: false,
+        error: null,
+        fetchPassages: mockFetchPassages,
+        fetchPassage: mockFetchPassage,
+        selectAnswer: mockSelectAnswer,
+        submitAnswers: mockSubmitAnswers,
+        fetchTranscript: mockFetchTranscript,
+        reset: mockReset,
+      });
+
+      const utils = render(<ListeningMode />);
+      fireEvent.click(screen.getByText('Test Passage 1'));
+
+      await waitFor(() => {
+        expect(screen.getByTitle('Play')).toBeInTheDocument();
+      });
+
+      const audio = utils.container.querySelector('audio') as HTMLAudioElement;
+      expect(audio).not.toBeNull();
+      return { ...utils, audio };
+    };
+
+    beforeEach(() => {
+      // jsdom does not implement media playback — stub it
+      Object.defineProperty(HTMLMediaElement.prototype, 'play', {
+        configurable: true,
+        writable: true,
+        value: vi.fn().mockResolvedValue(undefined),
+      });
+      Object.defineProperty(HTMLMediaElement.prototype, 'pause', {
+        configurable: true,
+        writable: true,
+        value: vi.fn(),
+      });
+    });
+
+    it('calls audio.play() when Play button is clicked', async () => {
+      const { audio } = await renderInListeningView();
+
+      fireEvent.click(screen.getByTitle('Play'));
+
+      expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+      expect(audio.src).toContain('audio1.mp3');
+    });
+
+    it('shows Pause while audio is playing and calls audio.pause() on click', async () => {
+      const { audio } = await renderInListeningView();
+
+      // Simulate the browser starting playback
+      fireEvent.play(audio);
+      expect(screen.getByTitle('Pause')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByTitle('Pause'));
+      expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+    });
+
+    it('returns to Play state when audio ends', async () => {
+      const { audio } = await renderInListeningView();
+
+      fireEvent.play(audio);
+      expect(screen.getByTitle('Pause')).toBeInTheDocument();
+
+      fireEvent.ended(audio);
+      expect(screen.getByTitle('Play')).toBeInTheDocument();
+    });
+
+    it('updates current time display on timeUpdate events', async () => {
+      const { audio } = await renderInListeningView();
+
+      let currentTimeValue = 42;
+      Object.defineProperty(audio, 'currentTime', {
+        configurable: true,
+        get: () => currentTimeValue,
+        set: (v: number) => { currentTimeValue = v; },
+      });
+
+      fireEvent.timeUpdate(audio);
+
+      expect(screen.getByText('0:42')).toBeInTheDocument();
+    });
+
+    it('sets duration from metadata when audio loads', async () => {
+      const { audio } = await renderInListeningView();
+
+      Object.defineProperty(audio, 'duration', { configurable: true, value: 180 });
+      fireEvent.loadedMetadata(audio);
+
+      expect(screen.getByText('3:00')).toBeInTheDocument();
+    });
+
+    it('seeks to a new position when the progress bar changes', async () => {
+      await renderInListeningView();
+
+      const slider = screen.getByRole('slider');
+      fireEvent.change(slider, { target: { value: '30' } });
+
+      expect(screen.getByText('0:30')).toBeInTheDocument();
+    });
+
+    it('resets position and resumes playback when Replay is clicked', async () => {
+      const { audio } = await renderInListeningView();
+
+      let currentTimeValue = 75;
+      Object.defineProperty(audio, 'currentTime', {
+        configurable: true,
+        get: () => currentTimeValue,
+        set: (v: number) => { currentTimeValue = v; },
+      });
+
+      fireEvent.click(screen.getByTitle('Replay'));
+
+      expect(currentTimeValue).toBe(0);
+      expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
+    });
+  });
+
   describe('Error Handling', () => {
     it('should display error message when error occurs', () => {
       vi.mocked(useListeningModeModule.useListeningMode).mockReturnValue({
