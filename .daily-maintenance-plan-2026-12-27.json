@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-27",
+  "testTarget": null,
+  "refactorCandidate": null,
+  "refactorSkipped": true,
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/ListeningMode.test.tsx",
+  "testCount": 7,
+  "testPassed": true,
+  "notes": "All critical paths covered — consider expanding coverage to secondary components. Frontend: 168 test files, all 27 hooks and all 7 priority components have dedicated tests. Backend: 41 test files, all 23 routes (routes/index.ts is just a router registry) and all 8 services covered. No refactor candidates >300 lines: all previously-flagged components were already refactored (GrammarMode 1420→177, VerbMode 805→85, SpeakingMode 544→45, VoiceRecorder 528→11, LessonMode 736→171, ReadingMode 555→90, KanjiPracticeMode 473→127). Only uncovered frontend files are type definitions, constants, and index re-exports — no test value. Largest remaining sources (useVoiceRecorder 481, useGrammarMode 442, useLessonPracticeSession 419, backend grammar route 851) all have substantial dedicated tests and healthy structure. Suggestion for future runs: run vitest --coverage once to confirm line-level percentages, then consider e2e (Playwright already configured via test:e2e) for a critical user journey if not already present.",
+  "stats": {
+    "frontendTestFiles": 168,
+    "backendTestFiles": 41,
+    "untestedPriorityHooks": 0,
+    "untestedPriorityComponents": 0,
+    "untestedBackendRoutes": 0,
+    "untestedBackendServices": 0,
+    "refactorCandidatesOver300Lines": 0
+  }
+}
