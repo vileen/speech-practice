@@ -1,0 +1,11 @@
+{
+  "date": "2027-01-02",
+  "testTarget": null,
+  "refactorCandidate": null,
+  "testWritten": true,
+  "testFile": "frontend/src/test/components/LessonMode.test.tsx",
+  "testCount": 10,
+  "testPassed": true,
+  "notes": "All critical paths covered \u2014 no untested components remain (verified 2027-01-02: all 76 components + all pages/hooks/utils/lib in frontend have test files; backend only server.ts entry point and types.ts lack tests). Plan note about untested PatternSelection/ListeningMode/ExerciseContainer/LessonDetail/ExerciseScreen/LessonMode/GrammarMode was STALE \u2014 all have tests. LessonMode.test.tsx was the thinnest component test (3 tests) and was expanded to 10: lesson click selection, detail load via selectedLessonId, Practice Conversation callback, back-to-list, furigana localStorage restore + persistence, fetch-failure recovery. All pass in isolation. Next runs: skip test writing unless new untested files appear; consider server.ts integration test as the only remaining gap.",
+  "refactorSkipped": true
+}
