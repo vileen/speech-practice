@@ -114,4 +114,138 @@ describe('LessonMode', () => {
     
     expect(mockOnBack).toHaveBeenCalled();
   });
+
+  it('should request lesson selection when a lesson card is clicked', async () => {
+    renderWithRouter(
+      <LessonMode
+        password="test"
+        onBack={mockOnBack}
+        onStartLessonChat={mockOnStartLessonChat}
+        onSelectLesson={mockOnSelectLesson}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Test Lesson 1')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('Test Lesson 1'));
+
+    expect(mockOnSelectLesson).toHaveBeenCalledWith('2026-03-01');
+  });
+
+  it('should load and display lesson detail when selectedLessonId is provided', async () => {
+    renderWithRouter(
+      <LessonMode
+        password="test"
+        onBack={mockOnBack}
+        onStartLessonChat={mockOnStartLessonChat}
+        selectedLessonId="2026-03-01"
+        onSelectLesson={mockOnSelectLesson}
+      />
+    );
+
+    // Detail view should replace the list once the lesson loads
+    expect(await screen.findByText('💬 Practice Conversation')).toBeInTheDocument();
+    expect(screen.getByText('Vocabulary Words')).toBeInTheDocument();
+    expect(screen.getByText('Grammar Points')).toBeInTheDocument();
+    expect(screen.getByText('Practice Phrases')).toBeInTheDocument();
+  });
+
+  it('should call onStartLessonChat when Practice Conversation is clicked', async () => {
+    renderWithRouter(
+      <LessonMode
+        password="test"
+        onBack={mockOnBack}
+        onStartLessonChat={mockOnStartLessonChat}
+        selectedLessonId="2026-03-01"
+        onSelectLesson={mockOnSelectLesson}
+      />
+    );
+
+    fireEvent.click(await screen.findByText('💬 Practice Conversation'));
+
+    expect(mockOnStartLessonChat).toHaveBeenCalledWith('2026-03-01', 'Test Lesson 1');
+  });
+
+  it('should return to the lesson list from the detail view', async () => {
+    renderWithRouter(
+      <LessonMode
+        password="test"
+        onBack={mockOnBack}
+        onStartLessonChat={mockOnStartLessonChat}
+        selectedLessonId="2026-03-01"
+        onSelectLesson={mockOnSelectLesson}
+      />
+    );
+
+    await screen.findByText('💬 Practice Conversation');
+    fireEvent.click(screen.getByText(/Back/i));
+
+    // Parent would clear selectedLessonId; here we assert the callback and
+    // that the detail view is replaced by the list shell
+    expect(mockOnSelectLesson).toHaveBeenCalledWith(null);
+    await waitFor(() => {
+      expect(screen.queryByText('💬 Practice Conversation')).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(/Lessons/i)).toBeInTheDocument();
+  });
+
+  it('should reflect saved furigana preference from localStorage', async () => {
+    (localStorage.getItem as ReturnType<typeof vi.fn>).mockReturnValue('true');
+
+    renderWithRouter(
+      <LessonMode
+        password="test"
+        onBack={mockOnBack}
+        onStartLessonChat={mockOnStartLessonChat}
+        selectedLessonId="2026-03-01"
+        onSelectLesson={mockOnSelectLesson}
+      />
+    );
+
+    // Toggle should indicate furigana is on (title set for the "hide" action)
+    expect(await screen.findByTitle('Hide furigana')).toBeInTheDocument();
+  });
+
+  it('should persist furigana preference to localStorage when toggled', async () => {
+    // Ensure no saved preference leaks in from the previous test
+    (localStorage.getItem as ReturnType<typeof vi.fn>).mockReturnValue(undefined);
+
+    renderWithRouter(
+      <LessonMode
+        password="test"
+        onBack={mockOnBack}
+        onStartLessonChat={mockOnStartLessonChat}
+        selectedLessonId="2026-03-01"
+        onSelectLesson={mockOnSelectLesson}
+      />
+    );
+
+    fireEvent.click(await screen.findByTitle('Show furigana'));
+
+    expect(localStorage.setItem).toHaveBeenCalledWith('showFurigana', 'true');
+  });
+
+  it('should recover gracefully when the lessons fetch fails', async () => {
+    (global.fetch as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('Network error'));
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    renderWithRouter(
+      <LessonMode
+        password="test"
+        onBack={mockOnBack}
+        onStartLessonChat={mockOnStartLessonChat}
+        onSelectLesson={mockOnSelectLesson}
+      />
+    );
+
+    // Component should leave the loading state and render the (empty) list
+    await waitFor(() => {
+      expect(screen.queryByText(/Loading lessons/i)).not.toBeInTheDocument();
+    });
+    expect(screen.getByText(/Lessons/i)).toBeInTheDocument();
+
+    consoleSpy.mockRestore();
+  });
 });
